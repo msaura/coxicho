@@ -1,0 +1,37 @@
+# Coxicho
+
+App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado como o Wispr Flow (sem afiliação nem código deles). Segura **Fn**, fala, solta: o texto é transcrito localmente e colado no app em foco. 100% local, sem API paga.
+
+## Comandos
+- Compilar e empacotar: `./build.sh` (gera `Coxicho.app`, assinatura ad-hoc)
+- Só checar compilação: `swift build -c release`
+- Regerar ícone: `swift tools/make-icon.swift Resources/AppIcon.iconset && iconutil -c icns Resources/AppIcon.iconset -o Resources/AppIcon.icns`
+- Testar transcrição sem o app: `.build/release/Coxicho --transcribe a.wav b.wav` (WAV 16 kHz mono float; gere com `say -v Luciana "…" -o x.aiff && afconvert -f WAVE -d LEF32@16000 -c 1 x.aiff x.wav`). `COXICHO_NOSPLIT=1` desliga a divisão por pausas.
+- Mudar idiomas sem recompilar: `defaults write com.marcossaura.coxicho languages -array pt en es`
+
+## Arquitetura (Sources/Coxicho)
+- `main.swift` / `AppDelegate.swift`: ciclo de vida, menu da barra, status de setup e de permissões, fluxo press → gravar → transcrever → colar.
+- `HotkeyMonitor.swift`: Fn global via CGEventTap (precisa de Monitoramento de Entrada).
+- `AudioRecorder.swift`: AVAudioEngine, converte para 16 kHz mono Float32.
+- `Transcriber.swift`: WhisperKit (modelo `large-v3-v20240930_turbo_632MB`, cache em `~/Documents/huggingface`). Idiomas limitados a pt/en/es (se o auto-detect escolher outro, refaz com o melhor dos permitidos). O áudio é cortado nas pausas (≥0,36 s, trechos ≥1,5 s) e o idioma é detectado por trecho, porque o Whisper usa UM idioma por janela de 30 s e traduz o resto. Troca de idioma no meio da frase, sem pausa, ainda cai no idioma dominante.
+- `TextCleaner.swift`: limpeza local por regex (hesitações, repetições, espaços, maiúscula inicial).
+- `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
+- `Overlay.swift`: pílula flutuante com barras de áudio.
+
+## Armadilhas conhecidas
+- Assinatura **ad-hoc**: cada recompilação invalida Microfone, Acessibilidade e Monitoramento de Entrada. Depois de recompilar: `tccutil reset All com.marcossaura.coxicho`, abrir o app, conceder tudo e **reabrir o app** (Acessibilidade só vale após reabrir). O menu mostra "Falta permitir: …".
+- Primeira abertura após mudar nome/bundle id recompila o modelo para o Neural Engine (1–3 min, cronômetro no menu).
+- Fn precisa estar em "Não fazer nada" em Ajustes > Teclado.
+- App só na barra de menu (sem Dock).
+
+## Pendências (ordem sugerida)
+1. Formatação de texto: comandos falados ("nova linha", "novo parágrafo", listas) e detecção de enumeração ("primeiro… segundo…").
+2. Dicionário pessoal (nomes/termos que o Whisper erra).
+3. Janela de configurações (tecla, idioma, modelo, abrir no login).
+4. Histórico das últimas transcrições.
+5. Limpeza opcional com Claude (API paga, desligada por padrão; só texto, nunca áudio).
+6. Modo comando (reescrever texto selecionado).
+7. Certificado de assinatura local estável (evita reconceder permissões a cada build).
+
+## Histórico
+Veja `CHANGELOG.md`. Ao terminar uma mudança, adicione uma linha lá com o motivo.

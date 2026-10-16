@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+Coxicho.app/
+.DS_Store
+*.wav
+*.aiff
