@@ -35,3 +35,12 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 
 ## Histórico
 Veja `CHANGELOG.md`. Ao terminar uma mudança, adicione uma linha lá com o motivo.
+
+## Publicação (GitHub)
+- Repositório público: https://github.com/msaura/coxicho (branch `main`, remoto `origin` já configurado nesta pasta).
+- O `gh` está instalado e logado como `msaura` (token no Chaveiro); `git push` funciona sem pedir login.
+- Commits usam o e-mail privado do GitHub (`13965333+msaura@users.noreply.github.com`, já no `git config --global`). Nunca usar o Gmail pessoal: repositório público.
+- Fluxo de uma mudança: editar → `swift build -c release` → testar (`--transcribe`) → linha no `CHANGELOG.md` com o motivo → commit → `git push`. Só dar push depois do OK do dono.
+- Antes de publicar, varrer por e-mails, tokens e caminhos pessoais (`git grep`). Não versionar `.app`, `.build` nem áudios.
+- Trabalhe SEMPRE nesta pasta (`Coxicho-github`). A pasta irmã `Coxicho` é a cópia original, só backup.
+- O app é só para macOS. Versões Windows/Linux seriam projetos novos (o dono adiou).
