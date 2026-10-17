@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.3 — 2026-10-17
+
+- Corrigido travamento ao começar a gravar ("Input HW format and tap format not matching"): o app assumia um microfone de 44,1 kHz estéreo, mas o microfone ativo era 16 kHz mono (fone Bluetooth em modo chamada). Agora o motor de áudio é criado novo a cada gravação, o tap usa o formato real do microfone e a conversão para 16 kHz mono segue o formato de cada buffer.
+
 ## 0.1.2 — 2026-10-17 (revertido)
 
 - Tentativa de voltar ao campo original ao colar (guardar app/janela/campo via Acessibilidade e reativar o app). Revertida: não funcionou nos testes e passou a impedir a gravação depois de trocar de janela. Fica como ideia para investigar de outra forma (ex.: guardar o texto no clipboard/histórico em vez de mover o foco).

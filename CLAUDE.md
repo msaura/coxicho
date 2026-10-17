@@ -12,7 +12,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 ## Arquitetura (Sources/Coxicho)
 - `main.swift` / `AppDelegate.swift`: ciclo de vida, menu da barra, status de setup e de permissões, fluxo press → gravar → transcrever → colar.
 - `HotkeyMonitor.swift`: Fn global via CGEventTap (precisa de Monitoramento de Entrada).
-- `AudioRecorder.swift`: AVAudioEngine, converte para 16 kHz mono Float32.
+- `AudioRecorder.swift`: AVAudioEngine novo a cada gravação, tap com `format: nil` e conversor por buffer para 16 kHz mono Float32. Nunca assumir o formato do microfone (Bluetooth muda para 16 kHz mono e derruba o app).
 - `Transcriber.swift`: WhisperKit (modelo `large-v3-v20240930_turbo_632MB`, cache em `~/Library/Application Support/Coxicho/huggingface` (NUNCA em ~/Documents: o iCloud descarrega arquivos de lá e quebra o modelo)). Idiomas limitados a pt/en/es (se o auto-detect escolher outro, refaz com o melhor dos permitidos). O áudio é cortado nas pausas (≥0,36 s, trechos ≥1,5 s) e o idioma é detectado por trecho, porque o Whisper usa UM idioma por janela de 30 s e traduz o resto. Troca de idioma no meio da frase, sem pausa, ainda cai no idioma dominante.
 - `TextCleaner.swift`: limpeza local por regex (hesitações, repetições, espaços, maiúscula inicial).
 - `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
