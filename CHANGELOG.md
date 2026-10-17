@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.4 — 2026-10-17
+
+- Com fone Bluetooth conectado o app parava de captar: abrir o microfone do fone faz o macOS trocar para o modo chamada (16 kHz) e a captura travava na troca. Agora, se a entrada padrão for Bluetooth, grava pelo microfone do próprio Mac (o fone não muda de modo e o som dele não degrada). Além disso a captura reinicia sozinha se o macOS reconfigurar o áudio no meio da gravação. Ajustável sem recompilar: `defaults write com.marcossaura.coxicho micMode -string auto|system|"Nome"`. Verificação: `Coxicho --audio-devices`.
+
 ## 0.1.3 — 2026-10-17
 
 - Corrigido travamento ao começar a gravar ("Input HW format and tap format not matching"): o app assumia um microfone de 44,1 kHz estéreo, mas o microfone ativo era 16 kHz mono (fone Bluetooth em modo chamada). Agora o motor de áudio é criado novo a cada gravação, o tap usa o formato real do microfone e a conversão para 16 kHz mono segue o formato de cada buffer.

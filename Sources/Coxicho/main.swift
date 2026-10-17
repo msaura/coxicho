@@ -25,6 +25,17 @@ if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "--transcribe" {
     RunLoop.main.run()
 }
 
+// Prints the audio inputs and which one Coxicho would record from. Needs no microphone permission.
+if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--audio-devices" {
+    let current = InputDevices.defaultInput()
+    for id in InputDevices.all() where InputDevices.inputChannels(id) > 0 {
+        let flags = [id == current ? "padrão" : nil, InputDevices.isBluetooth(id) ? "bluetooth" : nil].compactMap { $0 }
+        print("entrada: \(InputDevices.name(id)) [\(flags.joined(separator: ", "))]")
+    }
+    print("usará  : \(InputDevices.preferred().map(InputDevices.name) ?? "padrão do sistema")")
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
