@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.2 — 2026-10-17 (revertido)
+
+- Tentativa de voltar ao campo original ao colar (guardar app/janela/campo via Acessibilidade e reativar o app). Revertida: não funcionou nos testes e passou a impedir a gravação depois de trocar de janela. Fica como ideia para investigar de outra forma (ex.: guardar o texto no clipboard/histórico em vez de mover o foco).
+
 ## 0.1.1 — 2026-10-17
 
 - Cache do modelo movido de `~/Documents/huggingface` para `~/Library/Application Support/Coxicho/huggingface`: com o iCloud "Desktop & Documents" ligado, o macOS descarregou 29 de 50 arquivos do modelo para a nuvem, o app parou de funcionar e tentava baixar tudo de novo.
