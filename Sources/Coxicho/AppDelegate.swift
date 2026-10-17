@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusLine: NSMenuItem!
     private var recordingStartedAt = Date()
     private var isRecording = false
+    private var target: FocusTarget?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
@@ -116,11 +117,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func startDictation() {
         guard !isRecording else { return }
+        // Remember the field right now, before the user can click away.
+        let captured = FocusTarget.capture()
         Task {
             guard await transcriber.isReady else { return }
             await MainActor.run {
                 do {
                     try recorder.start()
+                    target = captured
                     isRecording = true
                     recordingStartedAt = Date()
                     overlay.model.state = .recording
@@ -140,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Ignore accidental taps shorter than 0.3 s.
         guard audio.count > 4_800 else { overlay.hide(); return }
         overlay.model.state = .transcribing
+        let destination = target
 
         Task {
             let raw = (try? await transcriber.transcribe(audio)) ?? ""
@@ -147,8 +152,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await MainActor.run {
                 overlay.hide()
                 overlay.model.state = .idle
-                guard !text.isEmpty else { return }
-                TextInserter.insert(text)
+            }
+            guard !text.isEmpty else { return }
+            if let destination {
+                await destination.paste(text)
+            } else {
+                await MainActor.run { TextInserter.insert(text) }
             }
         }
     }

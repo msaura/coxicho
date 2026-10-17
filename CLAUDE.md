@@ -16,6 +16,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - `Transcriber.swift`: WhisperKit (modelo `large-v3-v20240930_turbo_632MB`, cache em `~/Library/Application Support/Coxicho/huggingface` (NUNCA em ~/Documents: o iCloud descarrega arquivos de lá e quebra o modelo)). Idiomas limitados a pt/en/es (se o auto-detect escolher outro, refaz com o melhor dos permitidos). O áudio é cortado nas pausas (≥0,36 s, trechos ≥1,5 s) e o idioma é detectado por trecho, porque o Whisper usa UM idioma por janela de 30 s e traduz o resto. Troca de idioma no meio da frase, sem pausa, ainda cai no idioma dominante.
 - `TextCleaner.swift`: limpeza local por regex (hesitações, repetições, espaços, maiúscula inicial).
 - `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
+- `FocusTarget.swift`: guarda app/janela/campo em foco ao apertar o Fn (AX) e, se o usuário mudou de lugar, volta lá antes de colar e depois devolve o foco (`restoreFocus`/`returnFocus` em `defaults`). Usa `AXFrontmost`; Electron/Chromium exigem `AXManualAccessibility`.
 - `Overlay.swift`: pílula flutuante com barras de áudio.
 
 ## Armadilhas conhecidas

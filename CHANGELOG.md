@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.2 — 2026-10-17
+
+- O texto agora volta para o campo onde o ditado começou: ao apertar o Fn o app guarda o app, a janela e o campo em foco (Acessibilidade); se você mudou de lugar até a transcrição ficar pronta, ele volta ao campo original, cola e devolve você ao que estava fazendo. Antes colava onde o foco estivesse. Desligar: `defaults write com.marcossaura.coxicho restoreFocus -bool false` (cola onde estiver) ou `returnFocus -bool false` (fica no app de destino).
+
 ## 0.1.1 — 2026-10-17
 
 - Cache do modelo movido de `~/Documents/huggingface` para `~/Library/Application Support/Coxicho/huggingface`: com o iCloud "Desktop & Documents" ligado, o macOS descarregou 29 de 50 arquivos do modelo para a nuvem, o app parou de funcionar e tentava baixar tudo de novo.
