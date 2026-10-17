@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.1 — 2026-10-17
+
+- Cache do modelo movido de `~/Documents/huggingface` para `~/Library/Application Support/Coxicho/huggingface`: com o iCloud "Desktop & Documents" ligado, o macOS descarregou 29 de 50 arquivos do modelo para a nuvem, o app parou de funcionar e tentava baixar tudo de novo.
+
 ## 0.1.0 — 2026-10-16
 
 - Primeira versão: segurar **Fn**, falar, soltar → texto colado no app em foco. Transcrição local com WhisperKit (`large-v3 turbo`), limpeza por regras, pílula flutuante com barras de áudio.

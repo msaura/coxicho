@@ -11,6 +11,13 @@ enum SetupPhase: Sendable {
 actor Transcriber {
     static let model = "large-v3-v20240930_turbo_632MB"
 
+    /// Model cache. Deliberately NOT ~/Documents: with iCloud "Desktop & Documents" on, macOS offloads
+    /// files from there to the cloud, which silently breaks the model (or makes it download again).
+    /// Application Support is never synced.
+    static let cacheBase: URL = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Coxicho/huggingface", isDirectory: true)
+
     private var kit: WhisperKit?
 
     var isReady: Bool { kit != nil }
@@ -18,21 +25,21 @@ actor Transcriber {
     func load(onPhase: @escaping @Sendable (SetupPhase) -> Void) async throws {
         let folder = try await modelFolder(onPhase: onPhase)
         onPhase(.configuring)
-        let config = WhisperKitConfig(modelFolder: folder.path, verbose: false, prewarm: true, load: true, download: false)
+        let config = WhisperKitConfig(downloadBase: Self.cacheBase, modelFolder: folder.path, verbose: false, prewarm: true, load: true, download: false)
         kit = try await WhisperKit(config)
     }
 
     /// Reuses the cached model when present (also works offline); otherwise downloads it with progress.
     private func modelFolder(onPhase: @escaping @Sendable (SetupPhase) -> Void) async throws -> URL {
-        let cached = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("huggingface/models/argmaxinc/whisperkit-coreml/openai_whisper-\(Self.model)")
+        let cached = Self.cacheBase
+            .appendingPathComponent("models/argmaxinc/whisperkit-coreml/openai_whisper-\(Self.model)")
         let fm = FileManager.default
         if fm.fileExists(atPath: cached.appendingPathComponent("AudioEncoder.mlmodelc").path),
            fm.fileExists(atPath: cached.appendingPathComponent("TextDecoder.mlmodelc").path) {
             return cached
         }
         onPhase(.downloading(percent: 0))
-        return try await WhisperKit.download(variant: Self.model) { progress in
+        return try await WhisperKit.download(variant: Self.model, downloadBase: Self.cacheBase) { progress in
             onPhase(.downloading(percent: Int(progress.fractionCompleted * 100)))
         }
     }

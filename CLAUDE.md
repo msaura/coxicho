@@ -13,7 +13,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - `main.swift` / `AppDelegate.swift`: ciclo de vida, menu da barra, status de setup e de permissões, fluxo press → gravar → transcrever → colar.
 - `HotkeyMonitor.swift`: Fn global via CGEventTap (precisa de Monitoramento de Entrada).
 - `AudioRecorder.swift`: AVAudioEngine, converte para 16 kHz mono Float32.
-- `Transcriber.swift`: WhisperKit (modelo `large-v3-v20240930_turbo_632MB`, cache em `~/Documents/huggingface`). Idiomas limitados a pt/en/es (se o auto-detect escolher outro, refaz com o melhor dos permitidos). O áudio é cortado nas pausas (≥0,36 s, trechos ≥1,5 s) e o idioma é detectado por trecho, porque o Whisper usa UM idioma por janela de 30 s e traduz o resto. Troca de idioma no meio da frase, sem pausa, ainda cai no idioma dominante.
+- `Transcriber.swift`: WhisperKit (modelo `large-v3-v20240930_turbo_632MB`, cache em `~/Library/Application Support/Coxicho/huggingface` (NUNCA em ~/Documents: o iCloud descarrega arquivos de lá e quebra o modelo)). Idiomas limitados a pt/en/es (se o auto-detect escolher outro, refaz com o melhor dos permitidos). O áudio é cortado nas pausas (≥0,36 s, trechos ≥1,5 s) e o idioma é detectado por trecho, porque o Whisper usa UM idioma por janela de 30 s e traduz o resto. Troca de idioma no meio da frase, sem pausa, ainda cai no idioma dominante.
 - `TextCleaner.swift`: limpeza local por regex (hesitações, repetições, espaços, maiúscula inicial).
 - `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
 - `Overlay.swift`: pílula flutuante com barras de áudio.
@@ -21,6 +21,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 ## Armadilhas conhecidas
 - Assinatura **ad-hoc**: cada recompilação invalida Microfone, Acessibilidade e Monitoramento de Entrada. Depois de recompilar: `tccutil reset All com.marcossaura.coxicho`, abrir o app, conceder tudo e **reabrir o app** (Acessibilidade só vale após reabrir). O menu mostra "Falta permitir: …".
 - Primeira abertura após mudar nome/bundle id recompila o modelo para o Neural Engine (1–3 min, cronômetro no menu).
+- Se o app "parar do nada" ou baixar o modelo de novo: o cache do modelo estava em Documents e o iCloud tinha movido arquivos para a nuvem (`find … -flags +dataless`). Hoje o cache fica em Application Support, fora do iCloud.
 - Fn precisa estar em "Não fazer nada" em Ajustes > Teclado.
 - App só na barra de menu (sem Dock).
 
