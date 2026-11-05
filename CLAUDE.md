@@ -25,7 +25,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - Primeira abertura após mudar nome/bundle id recompila o modelo para o Neural Engine (1–3 min, cronômetro no menu).
 - Se o app "parar do nada" ou baixar o modelo de novo: o cache do modelo estava em Documents e o iCloud tinha movido arquivos para a nuvem (`find … -flags +dataless`). Hoje o cache fica em Application Support, fora do iCloud.
 - Fn precisa estar em "Não fazer nada" em Ajustes > Teclado.
-- App só na barra de menu; se o macOS esconder o ícone (barra cheia/notch) ele ganha ícone no Dock sozinho. Diagnóstico: listar janelas do app com `CGWindowListCopyWindowInfo` (item `Item-0` com `onscreen false` = oculto).
+- App só na barra de menu (sem Dock).
 
 ## Pendências (ordem sugerida)
 1. Formatação de texto: comandos falados ("nova linha", "novo parágrafo", listas) e detecção de enumeração ("primeiro… segundo…").
