@@ -139,11 +139,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Ignore accidental taps shorter than 0.3 s.
         guard audio.count > 4_800 else { overlay.hide(); return }
+
+        let stats = AudioStats(audio)
+        let device = recorder.deviceName
+        // No sound at all: do not feed silence to Whisper (it would invent "you").
+        guard !stats.isSilent else {
+            Diagnostics.record(device: device, audio: audio, stats: stats, outcome: "SILÊNCIO: não enviado ao Whisper")
+            overlay.hide()
+            return
+        }
         overlay.model.state = .transcribing
 
         Task {
             let raw = (try? await transcriber.transcribe(audio)) ?? ""
             let text = TextCleaner.clean(raw)
+            Diagnostics.record(device: device, audio: audio, stats: stats, outcome: "\"\(raw)\"")
             await MainActor.run {
                 overlay.hide()
                 overlay.model.state = .idle
