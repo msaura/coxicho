@@ -23,6 +23,23 @@ enum InputDevices {
         return id
     }
 
+    static func defaultOutput() -> AudioDeviceID? {
+        var id = AudioDeviceID(0)
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        var a = address(kAudioHardwarePropertyDefaultOutputDevice)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &size, &id) == noErr, id != 0 else { return nil }
+        return id
+    }
+
+    /// Current sample rate in Hz. A Bluetooth headset reports 16000/24000 while in "call mode".
+    static func sampleRate(_ id: AudioDeviceID) -> Double? {
+        var rate = Float64(0)
+        var size = UInt32(MemoryLayout<Float64>.size)
+        var a = address(kAudioDevicePropertyNominalSampleRate)
+        guard AudioObjectGetPropertyData(id, &a, 0, nil, &size, &rate) == noErr else { return nil }
+        return rate
+    }
+
     static func all() -> [AudioDeviceID] {
         var a = address(kAudioHardwarePropertyDevices)
         var size: UInt32 = 0

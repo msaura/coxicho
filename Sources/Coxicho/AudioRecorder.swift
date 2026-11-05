@@ -1,90 +1,86 @@
 import AVFoundation
+import CoreAudio
 
-/// Captures the microphone and converts it to 16 kHz mono Float32, the format Whisper expects.
+/// Captures one specific microphone and converts it to 16 kHz mono Float32, the format Whisper expects.
 ///
-/// The input device can change at any time (Bluetooth headsets switch to 16 kHz mono "call mode" the
-/// moment the mic opens, USB mics come and go). So nothing about the hardware format is assumed:
-/// a fresh engine is built for every recording, conversion follows each buffer's real format, and if
-/// macOS reconfigures the audio route mid-recording the capture restarts without losing what it has.
+/// This talks to Core Audio directly instead of using AVAudioEngine on purpose: AVAudioEngine's input node
+/// always opens the system *default* input first. With a Bluetooth headset as default, that alone makes
+/// macOS flip the headset into 16 kHz "call mode" and the capture stalls mid-switch. Here the device is
+/// chosen up front (see `InputDevices.preferred()`), so a headset that is not being recorded is never touched.
 final class AudioRecorder {
     private static let outFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
 
-    private var engine: AVAudioEngine?
-    private var configObserver: NSObjectProtocol?
-    private var recording = false
+    private let queue = DispatchQueue(label: "coxicho.audio", qos: .userInteractive)
     private let lock = NSLock()
     private var samples: [Float] = []
 
-    // Only touched on the audio thread.
+    private var deviceID: AudioDeviceID = 0
+    private var procID: AudioDeviceIOProcID?
     private var converter: AVAudioConverter?
-    private var converterInput: AVAudioFormat?
+
+    /// Name of the microphone currently (or last) used.
+    private(set) var deviceName = ""
 
     /// Called on the audio thread with a 0...1 loudness value.
     var onLevel: ((Float) -> Void)?
 
     func start() throws {
+        guard let device = InputDevices.preferred() ?? InputDevices.defaultInput() else {
+            throw Self.failure("Nenhum microfone disponível")
+        }
+        deviceID = device
+        deviceName = InputDevices.name(device)
+
+        // The device's own stream format; everything is converted from it.
+        var asbd = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreamFormat,
+                                                 mScope: kAudioObjectPropertyScopeInput,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &asbd) == noErr,
+              let format = AVAudioFormat(streamDescription: &asbd),
+              let converter = AVAudioConverter(from: format, to: Self.outFormat) else {
+            throw Self.failure("Formato do microfone \"\(deviceName)\" não suportado")
+        }
+        self.converter = converter
+
         lock.lock(); samples.removeAll(keepingCapacity: true); lock.unlock()
-        recording = true
-        do { try launchEngine() } catch { recording = false; throw error }
+
+        var proc: AudioDeviceIOProcID?
+        let created = AudioDeviceCreateIOProcIDWithBlock(&proc, device, queue) { [weak self] _, input, _, _, _ in
+            self?.handle(input, format: format)
+        }
+        guard created == noErr, let proc else { throw Self.failure("Não consegui abrir o microfone \"\(deviceName)\"") }
+        procID = proc
+
+        guard AudioDeviceStart(device, proc) == noErr else {
+            AudioDeviceDestroyIOProcID(device, proc)
+            procID = nil
+            throw Self.failure("Não consegui iniciar o microfone \"\(deviceName)\"")
+        }
     }
 
     func stop() -> [Float] {
-        recording = false
-        teardownEngine()
+        if let proc = procID {
+            AudioDeviceStop(deviceID, proc)
+            AudioDeviceDestroyIOProcID(deviceID, proc)
+            procID = nil
+        }
+        // Let any callback that was already running finish before reading the samples.
+        queue.sync {}
         lock.lock(); defer { lock.unlock() }
         return samples
     }
 
-    // MARK: Engine
-
-    private func launchEngine() throws {
-        converter = nil
-        converterInput = nil
-
-        let engine = AVAudioEngine()
-        // Must be set before the input node's format is read: avoids Bluetooth headset mics by default.
-        if let device = InputDevices.preferred() {
-            try? engine.inputNode.auAudioUnit.setDeviceID(device)
-        }
-        // format: nil = use whatever the input node delivers right now.
-        engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
-            self?.handle(buffer)
-        }
-        configObserver = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
-        ) { [weak self] _ in self?.routeChanged() }
-
-        self.engine = engine
-        engine.prepare()
-        try engine.start()
-    }
-
-    private func teardownEngine() {
-        if let configObserver { NotificationCenter.default.removeObserver(configObserver) }
-        configObserver = nil
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        engine = nil
-    }
-
-    /// macOS changed the audio route under us (headset connected, profile switched…): rebuild and go on.
-    private func routeChanged() {
-        guard recording else { return }
-        teardownEngine()
-        try? launchEngine()
-    }
-
     // MARK: Buffers
 
-    private func handle(_ buffer: AVAudioPCMBuffer) {
-        let out = Self.outFormat
-        if converter == nil || converterInput != buffer.format {
-            converter = AVAudioConverter(from: buffer.format, to: out)
-            converterInput = buffer.format
-        }
-        guard let converter else { return }
+    private func handle(_ list: UnsafePointer<AudioBufferList>, format: AVAudioFormat) {
+        guard let converter,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: list, deallocator: nil),
+              buffer.frameLength > 0 else { return }
 
-        let ratio = out.sampleRate / buffer.format.sampleRate
+        let out = Self.outFormat
+        let ratio = out.sampleRate / format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 16
         guard let converted = AVAudioPCMBuffer(pcmFormat: out, frameCapacity: capacity) else { return }
 
@@ -103,5 +99,9 @@ final class AudioRecorder {
 
         let rms = (chunk.reduce(0) { $0 + $1 * $1 } / Float(chunk.count)).squareRoot()
         onLevel?(min(1, rms * 8))
+    }
+
+    private static func failure(_ message: String) -> NSError {
+        NSError(domain: "Coxicho", code: 2, userInfo: [NSLocalizedDescriptionKey: message])
     }
 }

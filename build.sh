@@ -6,7 +6,10 @@ cd "$(dirname "$0")"
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
 
-APP="Coxicho.app"
+# Optional overrides, used to build a throwaway test copy that does not disturb the installed app:
+#   OUT_APP=/some/dir/CoxichoTest.app BUNDLE_ID=com.marcossaura.coxicho.test ./build.sh
+APP="${OUT_APP:-Coxicho.app}"
+BUNDLE_ID="${BUNDLE_ID:-com.marcossaura.coxicho}"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/Coxicho" "$APP/Contents/MacOS/Coxicho"
@@ -14,13 +17,13 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # SwiftPM resource bundles (WhisperKit etc.), if any
 for b in "$BIN"/*.bundle; do [ -e "$b" ] && cp -R "$b" "$APP/Contents/Resources/"; done
 
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleExecutable</key><string>Coxicho</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundleIdentifier</key><string>com.marcossaura.coxicho</string>
+  <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
   <key>CFBundleName</key><string>Coxicho</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
@@ -32,4 +35,4 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 PLIST
 
 codesign --force --deep --sign - "$APP"
-echo "Pronto: $(pwd)/$APP"
+echo "Pronto: $APP"
