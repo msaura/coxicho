@@ -7,6 +7,8 @@ Uma linha por mudança, com o motivo.
 - Revertido o ícone automático no Dock (0.1.8): o dono prefere só a barra de menu, mesmo com o ícone escondido às vezes. Solução do ícone escondido: liberar espaço na barra de menu.
 - Ditado digitando sempre "you": o Whisper inventa "you" quando recebe silêncio. Agora, se o áudio gravado tem pico < 0,004, não é enviado ao Whisper. Novo diagnóstico local: `~/Library/Application Support/Coxicho/dictations.log` (microfone, duração, pico, rms e texto de cada ditado) e `last-recording.wav` (só o último áudio). Desligar: `defaults write com.marcossaura.coxicho debugAudio -bool false`.
 
+- Também descarta frases inventadas pelo Whisper ("you", "thank you", "thanks for watching", "bye") quando o áudio é fraco (pico < 0,03). Confirmado com o fone Beats: captura normal (pico ~0,4) e transcrição correta.
+
 ## 0.1.7 — 2026-11-05
 
 - Assinatura estável: certificado local autoassinado "Coxicho Local Signing" (criado por `tools/make-signing-cert.sh`) usado pelo `build.sh` quando existir. O requisito de identidade passa a depender do certificado e não do hash do código, então Microfone/Acessibilidade/Monitoramento de Entrada deixam de ser zerados a cada recompilação. Sem o certificado, continua ad-hoc.

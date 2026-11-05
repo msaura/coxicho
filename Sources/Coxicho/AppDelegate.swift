@@ -152,8 +152,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Task {
             let raw = (try? await transcriber.transcribe(audio)) ?? ""
-            let text = TextCleaner.clean(raw)
-            Diagnostics.record(device: device, audio: audio, stats: stats, outcome: "\"\(raw)\"")
+            var text = TextCleaner.clean(raw)
+            // On very faint audio Whisper invents stock phrases ("you", "thanks for watching"); drop those.
+            let invented: Set<String> = ["you", "thank you", "thanks for watching", "thank you for watching", "bye"]
+            let bare = raw.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
+            let discarded = stats.peak < 0.03 && invented.contains(bare)
+            if discarded { text = "" }
+            Diagnostics.record(device: device, audio: audio, stats: stats,
+                               outcome: discarded ? "DESCARTADO (frase inventada em áudio fraco): \"\(raw)\"" : "\"\(raw)\"")
             await MainActor.run {
                 overlay.hide()
                 overlay.model.state = .idle
