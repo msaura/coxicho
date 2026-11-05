@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.2.0 — 2026-11-06
+
+- Fone Bluetooth parava de funcionar depois de alguns minutos: o microfone do fone passou a entregar silêncio digital (pico 0,0000, confirmado também num app de teste separado; o microfone do Mac seguia normal), por estado do link Bluetooth e não por bug do app. Agora, quando a entrada ativa é Bluetooth, o app grava também o microfone do Mac em paralelo: usa o áudio do fone se tiver som e, só se ele vier mudo, o do Mac. O `dictations.log` registra qual microfone foi usado. Verificado com o fone entregando zeros: caiu para o microfone do Mac.
+
 ## 0.1.9 — 2026-11-06
 
 - Revertido o ícone automático no Dock (0.1.8): o dono prefere só a barra de menu, mesmo com o ícone escondido às vezes. Solução do ícone escondido: liberar espaço na barra de menu.
