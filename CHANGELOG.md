@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.8 — 2026-11-06
+
+- "O app não abre": o macOS escondeu o ícone da barra de menu atrás do notch (barra cheia; janela do item com `onscreen false`), e como o app não tinha Dock parecia morto. Agora, se o ícone ficar oculto por 2 leituras seguidas, o app mostra um ícone no Dock (e volta a só barra de menu quando o ícone reaparecer); clicar no Dock mostra o status. Se faltar permissão, mostra um aviso na tela uma vez por abertura. Verificado: recompilar com o certificado local NÃO pede as permissões de novo (código mudou, requisito de identidade igual).
+
 ## 0.1.7 — 2026-11-05
 
 - Assinatura estável: certificado local autoassinado "Coxicho Local Signing" (criado por `tools/make-signing-cert.sh`) usado pelo `build.sh` quando existir. O requisito de identidade passa a depender do certificado e não do hash do código, então Microfone/Acessibilidade/Monitoramento de Entrada deixam de ser zerados a cada recompilação. Sem o certificado, continua ad-hoc.

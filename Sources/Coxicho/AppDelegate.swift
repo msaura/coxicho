@@ -25,6 +25,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkeyActive = hotkey.start()
 
         beginSetup()
+        watchMenuBarVisibility()
+    }
+
+    // MARK: Hidden menu bar icon
+
+    /// On a crowded menu bar (and around the notch) macOS hides status items that do not fit, and an app
+    /// without a Dock icon then looks like it "does not open". While the icon is hidden, show a Dock icon.
+    private var dockTimer: Timer?
+    private var hiddenReads = 0
+
+    private func watchMenuBarVisibility() {
+        dockTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            self?.updateDockIcon()
+        }
+    }
+
+    private func updateDockIcon() {
+        let visible = statusItem.button?.window?.occlusionState.contains(.visible) ?? false
+        hiddenReads = visible ? 0 : hiddenReads + 1
+        // Two hidden reads in a row before showing the Dock icon, so a brief flicker does not toggle it.
+        let wanted: NSApplication.ActivationPolicy = hiddenReads >= 2 ? .regular : .accessory
+        if NSApp.activationPolicy() != wanted { NSApp.setActivationPolicy(wanted) }
+    }
+
+    /// Clicking the Dock icon (or opening the app again) shows what the menu would show.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showStatusAlert()
+        return false
+    }
+
+    private func showStatusAlert() {
+        let alert = NSAlert()
+        alert.messageText = "Coxicho"
+        alert.informativeText = statusLine.title
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Abrir ajustes de privacidade…")
+        alert.addButton(withTitle: "Sair do Coxicho")
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertSecondButtonReturn: openPrivacySettings()
+        case .alertThirdButtonReturn: NSApp.terminate(nil)
+        default: break
+        }
     }
 
     // MARK: Model setup progress
@@ -101,7 +144,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusLine.title = missing.isEmpty
             ? "Pronto — segure Fn para falar"
             : "Falta permitir: " + missing.joined(separator: ", ")
+
+        // Say it on screen once: the menu icon may be hidden, and without the permissions nothing works.
+        if !missing.isEmpty && !permissionAlertShown {
+            permissionAlertShown = true
+            DispatchQueue.main.async { self.showStatusAlert() }
+        }
     }
+
+    private var permissionAlertShown = false
 
     @objc private func openPrivacySettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy")!)
