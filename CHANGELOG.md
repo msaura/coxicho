@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.7 — 2026-11-05
+
+- Assinatura estável: certificado local autoassinado "Coxicho Local Signing" (criado por `tools/make-signing-cert.sh`) usado pelo `build.sh` quando existir. O requisito de identidade passa a depender do certificado e não do hash do código, então Microfone/Acessibilidade/Monitoramento de Entrada deixam de ser zerados a cada recompilação. Sem o certificado, continua ad-hoc.
+
 ## 0.1.6 — 2026-11-05
 
 - O app usa o microfone que estiver ativo no sistema na hora (Mac, fone, USB), sem escolher nenhum. A regra "usar o microfone do Mac quando a entrada é Bluetooth" virou opcional (`micMode auto`). Validado gravando pelo microfone do fone Beats via Core Audio: 2,8 de 3 s capturados; o fone entra em modo chamada (16 kHz) enquanto grava, o que é inerente ao Bluetooth.

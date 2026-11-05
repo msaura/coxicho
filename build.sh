@@ -34,5 +34,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 
-codesign --force --deep --sign - "$APP"
+# A stable signing identity keeps the macOS permissions (microphone, accessibility, input monitoring)
+# across rebuilds. Create it once with tools/make-signing-cert.sh; without it the app is ad-hoc signed
+# and macOS asks for the permissions again after every rebuild.
+IDENTITY="${SIGN_IDENTITY:-}"
+if [ -z "$IDENTITY" ]; then
+  if security find-certificate -c "Coxicho Local Signing" >/dev/null 2>&1; then IDENTITY="Coxicho Local Signing"; else IDENTITY="-"; fi
+fi
+codesign --force --deep --sign "$IDENTITY" "$APP"
+echo "Assinado com: $([ "$IDENTITY" = "-" ] && echo "ad-hoc (permissões zeram a cada build)" || echo "$IDENTITY")"
 echo "Pronto: $APP"

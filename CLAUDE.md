@@ -21,7 +21,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - `Overlay.swift`: pílula flutuante com barras de áudio.
 
 ## Armadilhas conhecidas
-- Assinatura **ad-hoc**: cada recompilação invalida Microfone, Acessibilidade e Monitoramento de Entrada. Depois de recompilar: `tccutil reset All com.marcossaura.coxicho`, abrir o app, conceder tudo e **reabrir o app** (Acessibilidade só vale após reabrir). O menu mostra "Falta permitir: …".
+- Assinatura: se existir o certificado "Coxicho Local Signing" (`tools/make-signing-cert.sh`, já criado no Mac do dono em 2026-11-05) o `build.sh` assina com ele e as permissões do macOS PERSISTEM entre builds (requisito = identificador + certificado). Só na primeira instalação com o certificado é preciso conceder tudo. Sem o certificado a assinatura é **ad-hoc** e cada recompilação invalida Microfone, Acessibilidade e Monitoramento de Entrada. Depois de recompilar: `tccutil reset All com.marcossaura.coxicho`, abrir o app, conceder tudo e **reabrir o app** (Acessibilidade só vale após reabrir). O menu mostra "Falta permitir: …".
 - Primeira abertura após mudar nome/bundle id recompila o modelo para o Neural Engine (1–3 min, cronômetro no menu).
 - Se o app "parar do nada" ou baixar o modelo de novo: o cache do modelo estava em Documents e o iCloud tinha movido arquivos para a nuvem (`find … -flags +dataless`). Hoje o cache fica em Application Support, fora do iCloud.
 - Fn precisa estar em "Não fazer nada" em Ajustes > Teclado.
@@ -34,7 +34,7 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 4. Histórico das últimas transcrições.
 5. Limpeza opcional com Claude (API paga, desligada por padrão; só texto, nunca áudio).
 6. Modo comando (reescrever texto selecionado).
-7. Certificado de assinatura local estável (evita reconceder permissões a cada build).
+7. (feito) Certificado de assinatura local estável.
 
 ## Histórico
 Veja `CHANGELOG.md`. Ao terminar uma mudança, adicione uma linha lá com o motivo.
