@@ -44,7 +44,7 @@ Veja `CHANGELOG.md`. Ao terminar uma mudança, adicione uma linha lá com o moti
 - O `gh` está instalado e logado como `msaura` (token no Chaveiro); `git push` funciona sem pedir login.
 - Commits usam o e-mail privado do GitHub (`13965333+msaura@users.noreply.github.com`, já no `git config --global`). Nunca usar o Gmail pessoal: repositório público.
 - Fluxo de uma mudança: editar → `swift build -c release` → testar (`--transcribe`) → linha no `CHANGELOG.md` com o motivo → commit → `git push`. Só dar push depois do OK do dono.
-- Antes de publicar, varrer por e-mails, tokens e caminhos pessoais (`git grep`). Não versionar `.app`, `.build` nem áudios.
+- **Antes de QUALQUER push**: rodar `tools/pre-publish-check.sh` (ele bloqueia log, áudio, chaves, e-mail pessoal, tokens, caminhos pessoais e qualquer trecho dos ditados do dono presentes em `dictations.log`). O hook `pre-push` (`tools/install-hooks.sh`, local de cada clone) roda isso sozinho. NUNCA usar `git push --no-verify`. Jamais colocar texto de ditados ou conversas em commits, README ou changelog. Não versionar `.app`, `.build` nem áudios.
 - Pasta única do projeto: `Apps/Whisper/Coxicho` (este repositório). O `Coxicho.app` em uso fica na raiz, ignorado pelo git. Não manter cópias paralelas.
 - Ao o dono dizer que a tarefa está concluída: limpar `.build` desnecessário, temporários e duplicatas, deixando só o projeto final.
 - O app é só para macOS. Versões Windows/Linux seriam projetos novos (o dono adiou).
