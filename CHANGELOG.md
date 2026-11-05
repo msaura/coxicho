@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.1.6 — 2026-11-05
+
+- O app usa o microfone que estiver ativo no sistema na hora (Mac, fone, USB), sem escolher nenhum. A regra "usar o microfone do Mac quando a entrada é Bluetooth" virou opcional (`micMode auto`). Validado gravando pelo microfone do fone Beats via Core Audio: 2,8 de 3 s capturados; o fone entra em modo chamada (16 kHz) enquanto grava, o que é inerente ao Bluetooth.
+
 ## 0.1.5 — 2026-11-05
 
 - Com fone Bluetooth ligado o app ainda parava de ouvir: o AVAudioEngine sempre abre primeiro a entrada PADRÃO do sistema (o fone), o que já joga o fone no modo chamada (16 kHz) e trava a captura, mesmo pedindo o microfone do Mac depois. A captura foi reescrita direto no Core Audio (IOProc) no dispositivo escolhido, sem tocar no fone. Validado com o fone Beats ligado: gravou 3 s do microfone do MacBook e a saída do fone ficou em 48 kHz antes, durante e depois. Novos diagnósticos: `Coxicho --record-test relatorio.txt` (grava 3 s e mede a taxa do fone). `build.sh` aceita `OUT_APP` e `BUNDLE_ID` para gerar um app de teste separado sem mexer no instalado.

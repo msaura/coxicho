@@ -1,13 +1,12 @@
 import CoreAudio
 
-/// Looks at the audio devices so dictation can avoid Bluetooth headsets' microphones.
+/// Looks at the audio devices. By default Coxicho records from whatever input is active in macOS at the
+/// moment you press the key (the Mac's mic, a headset, a USB mic…): nothing is chosen for the user.
 ///
-/// Opening a Bluetooth headset's mic makes macOS drop the headset into 16 kHz "call mode" (and mute or
-/// degrade what you hear), and the capture often stalls during the switch. By default Coxicho therefore
-/// records from the Mac's own microphone whenever the system default input is a Bluetooth device.
-///
-/// `defaults write com.marcossaura.coxicho micMode -string auto`    built-in mic when the default is Bluetooth (default)
-/// `defaults write com.marcossaura.coxicho micMode -string system`  always the system default input
+/// Optional overrides, no rebuild needed:
+/// `defaults write com.marcossaura.coxicho micMode -string system`  follow the system input (default)
+/// `defaults write com.marcossaura.coxicho micMode -string auto`    avoid Bluetooth: use the built-in mic when the
+///                                                                  system input is a headset (keeps its sound quality)
 /// `defaults write com.marcossaura.coxicho micMode -string "Name"`  the input whose name contains "Name"
 enum InputDevices {
     private static func address(_ selector: AudioObjectPropertySelector,
@@ -88,7 +87,7 @@ enum InputDevices {
 
     /// The device to record from, or nil to leave the system default untouched.
     static func preferred() -> AudioDeviceID? {
-        let mode = UserDefaults.standard.string(forKey: "micMode") ?? "auto"
+        let mode = UserDefaults.standard.string(forKey: "micMode") ?? "system"
         switch mode.lowercased() {
         case "system":
             return nil
