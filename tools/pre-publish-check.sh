@@ -36,22 +36,21 @@ paths=$( { git grep -nIE '/Users/[A-Za-z0-9._-]+|Dropbox' -- . "$SELF" ; git log
 # 5. Anything the owner dictated: every phrase in the local log must be absent from files and messages.
 LOG="$HOME/Library/Application Support/Coxicho/dictations.log"
 if [ -f "$LOG" ]; then
-  corpus=$( { git ls-files -z -- . "$SELF" | xargs -0 cat 2>/dev/null; git log "$RANGE" --format='%B'; } )
-  leaked=0
-  while IFS= read -r line; do
-    phrase=$(printf '%s' "$line" | sed -nE 's/.*\| "(.*)"$/\1/p')
-    [ ${#phrase} -ge 12 ] || continue
-    # Compare 3-word windows, so partial quotes are caught too.
-    words=($phrase); n=${#words[@]}; i=0
-    while [ $((i+3)) -le "$n" ]; do
-      chunk="${words[$i]} ${words[$((i+1))]} ${words[$((i+2))]}"
-      if [ ${#chunk} -ge 12 ] && printf '%s' "$corpus" | grep -qiF -- "$chunk"; then
-        fail "trecho de um ditado seu aparece no que vai ser publicado: \"$chunk\""; leaked=1; break
-      fi
-      i=$((i+1))
-    done
-    [ $leaked -eq 1 ] && break
-  done < "$LOG"
+  # Compare 5-word windows of every dictated phrase (partial quotes are caught, everyday expressions are not).
+  found=$( { git ls-files -z -- . "$SELF" | xargs -0 cat 2>/dev/null; git log "$RANGE" --format='%B'; } | python3 -I -c '
+import re, sys
+corpus = " ".join(sys.stdin.buffer.read().decode("utf-8", "ignore").lower().split())
+for line in open(sys.argv[1], encoding="utf-8", errors="ignore"):
+    m = re.search(r"\| \"(.*)\"$", line.rstrip("\n"))
+    if not m: continue
+    words = m.group(1).lower().split()
+    size = min(5, len(words))
+    for i in range(len(words) - size + 1):
+        chunk = " ".join(words[i:i+size])
+        if len(chunk) >= 20 and chunk in corpus:
+            print(chunk); sys.exit(0)
+' "$LOG" ) || fail "não consegui verificar os ditados"
+  [ -n "$found" ] && fail "trecho de um ditado seu aparece no que vai ser publicado: \"$found\""
 fi
 
 if [ $bad -ne 0 ]; then
