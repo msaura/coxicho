@@ -21,6 +21,7 @@ O Coxicho vive na barra de menu. Você segura **Fn**, fala, solta, e o texto tra
 - **Rápido:** Whisper `large-v3 turbo` rodando no Neural Engine via [WhisperKit](https://github.com/argmaxinc/WhisperKit).
 - **Português, inglês e espanhol:** o idioma é detectado por trecho (cortando nas pausas), então dá para alternar entre eles sem o Whisper traduzir tudo para um só. Palavras em inglês no meio de uma frase em português são mantidas.
 - **Texto limpo:** remove hesitações ("uh", "hum"), palavras repetidas, ajusta espaços e a maiúscula inicial.
+- **Nada se perde:** o último ditado fica no menu ("Último ditado…"), numa caixinha com botão Copiar, mesmo que não houvesse onde colar. Só na memória: o próximo ditado substitui.
 - **Seu clipboard é preservado:** o texto é colado com Cmd+V e o que você tinha copiado é restaurado em seguida.
 
 ### Requisitos
@@ -37,7 +38,7 @@ cd coxicho
 open Coxicho.app
 ```
 
-A primeira compilação baixa as dependências e leva alguns minutos.
+A primeira compilação baixa as dependências e leva alguns minutos. Para instalar direto em Aplicativos (recomendado se o projeto estiver numa pasta sincronizada na nuvem): `./build.sh --install`.
 
 ### Primeira abertura
 
@@ -99,6 +100,7 @@ Coxicho lives in the menu bar. Hold **Fn**, speak, release, and the transcribed 
 - **Fast:** Whisper `large-v3 turbo` on the Neural Engine via [WhisperKit](https://github.com/argmaxinc/WhisperKit).
 - **Portuguese, English and Spanish:** language is detected per segment (split at pauses), so you can switch between them without Whisper translating everything into one. English words inside a Portuguese sentence are kept.
 - **Clean text:** removes fillers ("uh", "hmm"), repeated words, fixes spacing and the leading capital.
+- **Nothing gets lost:** the last dictation stays in the menu ("Último ditado…"), in a small box with a Copy button, even if there was nowhere to paste it. Kept in memory only; the next one replaces it.
 - **Your clipboard is preserved:** text is pasted with Cmd+V and your previous clipboard is restored.
 
 ### Requirements

@@ -2,6 +2,11 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.3.0 — 2026-11-30
+
+- Último ditado recuperável: quando não havia campo de texto para colar, a transcrição se perdia. Agora o menu tem "Último ditado…" (caixinha com o texto e botão Copiar) e "Copiar último ditado"; abrir o app de novo também mostra a caixinha. Guardado só na memória: cada ditado substitui o anterior e sair do app apaga.
+- App "não pode ser aberto": o projeto estava numa pasta sincronizada na nuvem em modo "somente online", que deixou o executável e o código com 0 bytes. Novo `./build.sh --install`: instala em /Applications e mantém o cache de compilação fora da pasta do projeto.
+
 ## 0.2.0 — 2026-11-06
 
 - Fone Bluetooth parava de funcionar depois de alguns minutos: o microfone do fone passou a entregar silêncio digital (pico 0,0000, confirmado também num app de teste separado; o microfone do Mac seguia normal), por estado do link Bluetooth e não por bug do app. Agora, quando a entrada ativa é Bluetooth, o app grava também o microfone do Mac em paralelo: usa o áudio do fone se tiver som e, só se ele vier mudo, o do Mac. O `dictations.log` registra qual microfone foi usado. Verificado com o fone entregando zeros: caiu para o microfone do Mac.

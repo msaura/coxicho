@@ -3,8 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)"
+# `./build.sh --install` puts the app in /Applications and keeps the build cache outside the project folder.
+# Recommended when the project lives in a cloud-synced folder: those can turn the app and the cache into
+# online-only placeholders, and macOS then refuses to open the app.
+SCRATCH="${BUILD_DIR:-.build}"
+if [ "${1:-}" = "--install" ]; then
+  OUT_APP="${OUT_APP:-/Applications/Coxicho.app}"
+  SCRATCH="${BUILD_DIR:-$HOME/Library/Caches/Coxicho-build}"
+fi
+
+swift build -c release --scratch-path "$SCRATCH"
+BIN="$(swift build -c release --scratch-path "$SCRATCH" --show-bin-path)"
 
 # Optional overrides, used to build a throwaway test copy that does not disturb the installed app:
 #   OUT_APP=/some/dir/CoxichoTest.app BUNDLE_ID=com.marcossaura.coxicho.test ./build.sh

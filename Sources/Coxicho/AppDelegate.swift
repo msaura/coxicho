@@ -6,14 +6,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkey = HotkeyMonitor()
     private let transcriber = Transcriber()
     private let overlay = OverlayController()
+    private let lastDictation = LastDictation()
+    private let lastDictationWindow = LastDictationWindow()
 
     private var statusItem: NSStatusItem!
     private var statusLine: NSMenuItem!
+    private var showLastItem: NSMenuItem!
+    private var copyLastItem: NSMenuItem!
     private var recordingStartedAt = Date()
     private var isRecording = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
+        buildKeyboardMenu()
         requestPermissions()
 
         recorder.onLevel = { [weak self] level in
@@ -164,6 +169,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 overlay.hide()
                 overlay.model.state = .idle
                 guard !text.isEmpty else { return }
+                // Kept even if there is no field to paste into: reachable from the menu.
+                lastDictation.store(text)
+                copyLastItem.action = #selector(copyLastDictation)
                 TextInserter.insert(text)
             }
         }
@@ -180,9 +188,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusLine = NSMenuItem(title: "Iniciando…", action: nil, keyEquivalent: "")
         menu.addItem(statusLine)
         menu.addItem(.separator())
+        showLastItem = NSMenuItem(title: "Último ditado…", action: #selector(showLastDictation), keyEquivalent: "u")
+        menu.addItem(showLastItem)
+        // No action (so it shows disabled) until there is something to copy.
+        copyLastItem = NSMenuItem(title: "Copiar último ditado", action: nil, keyEquivalent: "c")
+        menu.addItem(copyLastItem)
+        menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Abrir ajustes de privacidade…", action: #selector(openPrivacySettings), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Sair do Coxicho", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
+    }
+
+    // MARK: Last dictation
+
+    @objc private func showLastDictation() {
+        lastDictationWindow.show(lastDictation)
+    }
+
+    @objc private func copyLastDictation() {
+        lastDictation.copy()
+    }
+
+    /// Opening the app again (Applications, Spotlight) shows the box too: useful when the menu icon is hidden.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showLastDictation()
+        return false
+    }
+
+    /// An app without a Dock icon has no menu bar of its own; this gives text selection its ⌘C / ⌘A / ⌘W.
+    private func buildKeyboardMenu() {
+        let edit = NSMenu(title: "Editar")
+        edit.addItem(NSMenuItem(title: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        edit.addItem(NSMenuItem(title: "Selecionar tudo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        edit.addItem(NSMenuItem(title: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+        let item = NSMenuItem()
+        item.submenu = edit
+        let main = NSMenu()
+        main.addItem(item)
+        NSApp.mainMenu = main
     }
 
     /// Sound-bar glyph as a template image: macOS tints it for light/dark menu bars.
