@@ -1,8 +1,7 @@
 #!/bin/bash
 # Blocks publishing when anything personal would go public. Run before every push; the git pre-push hook
 # (see tools/install-hooks.sh) runs it automatically. Checks the files, the commit history to be pushed
-# and the commit messages for: logs/audio/keys, personal e-mails, tokens, personal paths, and any text
-# the owner actually dictated (read from the local dictations.log).
+# and the commit messages for: logs/audio/keys, personal e-mails, tokens and personal paths.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 SELF=':(exclude)tools/pre-publish-check.sh'
@@ -33,28 +32,8 @@ secrets=$(git grep -nIE '(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-
 paths=$( { git grep -nIE '/Users/[A-Za-z0-9._-]+|Dropbox' -- . "$SELF" ; git log "$RANGE" --format='%B' | grep -nE '/Users/[A-Za-z0-9._-]+|Dropbox' ; } 2>/dev/null)
 [ -n "$paths" ] && fail "caminhos pessoais:" && echo "$paths" | sed 's/^/      /'
 
-# 5. Anything the owner dictated: every phrase in the local log must be absent from files and messages.
-LOG="$HOME/Library/Application Support/Coxicho/dictations.log"
-if [ -f "$LOG" ]; then
-  # Compare 5-word windows of every dictated phrase (partial quotes are caught, everyday expressions are not).
-  found=$( { git ls-files -z -- . "$SELF" | xargs -0 cat 2>/dev/null; git log "$RANGE" --format='%B'; } | python3 -I -c '
-import re, sys
-corpus = " ".join(sys.stdin.buffer.read().decode("utf-8", "ignore").lower().split())
-for line in open(sys.argv[1], encoding="utf-8", errors="ignore"):
-    m = re.search(r"\| \"(.*)\"$", line.rstrip("\n"))
-    if not m: continue
-    words = m.group(1).lower().split()
-    size = min(5, len(words))
-    for i in range(len(words) - size + 1):
-        chunk = " ".join(words[i:i+size])
-        if len(chunk) >= 20 and chunk in corpus:
-            print(chunk); sys.exit(0)
-' "$LOG" ) || fail "não consegui verificar os ditados"
-  [ -n "$found" ] && fail "trecho de um ditado seu aparece no que vai ser publicado: \"$found\""
-fi
-
 if [ $bad -ne 0 ]; then
   echo "BLOQUEADO: corrija o que está acima antes de publicar."
   exit 1
 fi
-echo "  ✓ nenhum log, áudio, chave, e-mail pessoal, caminho ou ditado no que vai ser publicado."
+echo "  ✓ nenhum log, áudio, chave, e-mail pessoal, caminho pessoal no que vai ser publicado."

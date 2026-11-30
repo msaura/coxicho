@@ -63,7 +63,7 @@ Para o app abrir sozinho: adicione o `Coxicho.app` em *Ajustes do Sistema > Gera
 - Por padrão o app é **assinado de forma ad-hoc**, então cada recompilação faz o macOS pedir as permissões de novo (rode `tccutil reset All com.marcossaura.coxicho` e conceda de novo). Para evitar isso, rode **uma vez** `./tools/make-signing-cert.sh`: ele cria um certificado local no seu Chaveiro e o `build.sh` passa a assinar com ele, mantendo as permissões entre compilações.
 - **Microfone:** o app usa o microfone que estiver ativo no sistema (do Mac, de um fone, USB). Com fone Bluetooth, o fone entra em modo chamada enquanto você fala, o que piora o som dele nesse momento. Para sempre usar o microfone do Mac quando a entrada for Bluetooth: `defaults write com.marcossaura.coxicho micMode -string auto`.
 - **Ícone sumiu da barra de menu?** Com a barra cheia ou o notch, o macOS esconde ícones que não cabem. O app continua funcionando: feche alguns apps da barra de menu para o ícone reaparecer.
-- Registro local de diagnóstico em `~/Library/Application Support/Coxicho/` (log dos ditados e só o último áudio, que não sai do seu Mac). Desligar: `defaults write com.marcossaura.coxicho debugAudio -bool false`.
+- **Privacidade:** o app não grava áudio nem texto em disco. Só o último ditado fica na memória, para a caixinha, e some ao sair do app.
 - Por isso não há binário pronto para baixar: compile você mesmo.
 
 ### Testar sem o app
@@ -138,7 +138,7 @@ defaults write com.marcossaura.coxicho languages -array en es
 - By default the app is **ad-hoc signed**, so every rebuild makes macOS ask for the permissions again (run `tccutil reset All com.marcossaura.coxicho` and grant them again). Run `./tools/make-signing-cert.sh` **once** to create a local certificate in your keychain; `build.sh` then signs with it and the permissions survive rebuilds.
 - **Microphone:** it records from whichever input is active in macOS (built-in, headset, USB). With a Bluetooth headset, macOS drops the headset into call mode while you speak, so its sound gets worse for that moment. To always use the Mac's own mic when the input is Bluetooth: `defaults write com.marcossaura.coxicho micMode -string auto`.
 - **Menu bar icon missing?** On a crowded menu bar or around the notch macOS hides icons that do not fit. The app keeps working: quit a few menu bar apps and the icon comes back.
-- A local diagnostic record lives in `~/Library/Application Support/Coxicho/` (dictation log and only the latest audio, which never leaves your Mac). Turn off: `defaults write com.marcossaura.coxicho debugAudio -bool false`.
+- **Privacy:** the app writes no audio or text to disk. Only the last dictation is held in memory, for the copy box, and it is gone when you quit.
 - There is no prebuilt binary for the same reason: build it yourself.
 
 ---

@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var isRecording = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        LegacyRecordings.remove()
         buildMenu()
         buildKeyboardMenu()
         requestPermissions()
@@ -146,13 +147,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard audio.count > 4_800 else { overlay.hide(); return }
 
         let stats = AudioStats(audio)
-        let device = recorder.deviceName
         // No sound at all: do not feed silence to Whisper (it would invent "you").
-        guard !stats.isSilent else {
-            Diagnostics.record(device: device, audio: audio, stats: stats, outcome: "SILÊNCIO: não enviado ao Whisper")
-            overlay.hide()
-            return
-        }
+        guard !stats.isSilent else { overlay.hide(); return }
         overlay.model.state = .transcribing
 
         Task {
@@ -161,10 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // On very faint audio Whisper invents stock phrases ("you", "thanks for watching"); drop those.
             let invented: Set<String> = ["you", "thank you", "thanks for watching", "thank you for watching", "bye"]
             let bare = raw.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
-            let discarded = stats.peak < 0.03 && invented.contains(bare)
-            if discarded { text = "" }
-            Diagnostics.record(device: device, audio: audio, stats: stats,
-                               outcome: discarded ? "DESCARTADO (frase inventada em áudio fraco): \"\(raw)\"" : "\"\(raw)\"")
+            if stats.peak < 0.03 && invented.contains(bare) { text = "" }
             await MainActor.run {
                 overlay.hide()
                 overlay.model.state = .idle

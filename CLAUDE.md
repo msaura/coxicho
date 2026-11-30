@@ -22,6 +22,10 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
 - `Overlay.swift`: pílula flutuante com barras de áudio.
 
+## Privacidade (regra do dono)
+- **Nunca gravar em disco o áudio ou o texto dos ditados** (nem log de diagnóstico) sem autorização explícita dele. Só o último ditado, em memória (`LastDictation`). `AudioStats.swift` calcula volume em memória e apaga os arquivos de versões antigas.
+- Para depurar áudio, pedir permissão antes, guardar só números (volume/dispositivo), por tempo limitado, e apagar ao terminar.
+
 ## Armadilhas conhecidas
 - Se o app "não pode ser aberto" ou os fontes aparecem com 0 bytes: a pasta do projeto está numa nuvem em modo somente online (atributo `com.dropbox.placeholder` ou flag `dataless`). Marcar a pasta como disponível offline e reinstalar com `--install`. Nunca deixar o app em uso dentro da pasta sincronizada.
 - Assinatura: se existir o certificado "Coxicho Local Signing" (`tools/make-signing-cert.sh`, já criado no Mac do dono em 2026-11-05) o `build.sh` assina com ele e as permissões do macOS PERSISTEM entre builds (requisito = identificador + certificado). Só na primeira instalação com o certificado é preciso conceder tudo. Sem o certificado a assinatura é **ad-hoc** e cada recompilação invalida Microfone, Acessibilidade e Monitoramento de Entrada. Depois de recompilar: `tccutil reset All com.marcossaura.coxicho`, abrir o app, conceder tudo e **reabrir o app** (Acessibilidade só vale após reabrir). O menu mostra "Falta permitir: …".
@@ -47,7 +51,7 @@ Veja `CHANGELOG.md`. Ao terminar uma mudança, adicione uma linha lá com o moti
 - O `gh` está instalado e logado como `msaura` (token no Chaveiro); `git push` funciona sem pedir login.
 - Commits usam o e-mail privado do GitHub (`13965333+msaura@users.noreply.github.com`, já no `git config --global`). Nunca usar o Gmail pessoal: repositório público.
 - Fluxo de uma mudança: editar → `swift build -c release` → testar (`--transcribe`) → linha no `CHANGELOG.md` com o motivo → commit → `git push`. Só dar push depois do OK do dono.
-- **Antes de QUALQUER push**: rodar `tools/pre-publish-check.sh` (ele bloqueia log, áudio, chaves, e-mail pessoal, tokens, caminhos pessoais e qualquer trecho dos ditados do dono presentes em `dictations.log`). O hook `pre-push` (`tools/install-hooks.sh`, local de cada clone) roda isso sozinho. NUNCA usar `git push --no-verify`. Jamais colocar texto de ditados ou conversas em commits, README ou changelog. Não versionar `.app`, `.build` nem áudios.
+- **Antes de QUALQUER push**: rodar `tools/pre-publish-check.sh` (ele bloqueia log, áudio, chaves, e-mail pessoal, tokens, caminhos pessoais). O hook `pre-push` (`tools/install-hooks.sh`, local de cada clone) roda isso sozinho. NUNCA usar `git push --no-verify`. Jamais colocar texto de ditados ou conversas em commits, README ou changelog. Não versionar `.app`, `.build` nem áudios.
 - Pasta única do projeto: `Apps/Whisper/Coxicho` (este repositório). O app em uso fica em `/Applications`. Não manter cópias paralelas.
 - Ao o dono dizer que a tarefa está concluída: limpar `.build` desnecessário, temporários e duplicatas, deixando só o projeto final.
 - O app é só para macOS. Versões Windows/Linux seriam projetos novos (o dono adiou).

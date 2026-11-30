@@ -2,6 +2,10 @@
 
 Uma linha por mudança, com o motivo.
 
+## 0.3.1 — 2026-11-30
+
+- Privacidade: removido o registro de diagnóstico que gravava em disco o texto de todos os ditados e o último áudio (ligado por padrão desde 0.1.9). O app não escreve mais áudio nem texto em disco; ao abrir, apaga os arquivos deixados por versões anteriores. Só o último ditado fica em memória.
+
 ## 0.3.0 — 2026-11-30
 
 - Último ditado recuperável: quando não havia campo de texto para colar, a transcrição se perdia. Agora o menu tem "Último ditado…" (caixinha com o texto e botão Copiar) e "Copiar último ditado"; abrir o app de novo também mostra a caixinha. Guardado só na memória: cada ditado substitui o anterior e sair do app apaga.
