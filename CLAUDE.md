@@ -3,7 +3,7 @@
 App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado como o Wispr Flow (sem afiliação nem código deles). Segura **Fn**, fala, solta: o texto é transcrito localmente e colado no app em foco. 100% local, sem API paga.
 
 ## Comandos
-- **Instalar no Mac do dono: `./build.sh --install`** (app em `/Applications/Coxicho.app`, cache em `~/Library/Caches/Coxicho-build`). Depois: sair do app e `open /Applications/Coxicho.app`.
+- **Instalar para uso diário: `./build.sh --install`** (app em `/Applications/Coxicho.app`, cache em `~/Library/Caches/Coxicho-build`). Depois: sair do app e `open /Applications/Coxicho.app`.
 - Compilar sem instalar: `./build.sh` (gera `Coxicho.app` na pasta do projeto)
 - Só checar compilação: `swift build -c release`
 - Regerar ícone: `swift tools/make-icon.swift Resources/AppIcon.iconset && iconutil -c icns Resources/AppIcon.iconset -o Resources/AppIcon.icns`
@@ -22,8 +22,8 @@ App de ditado por voz para macOS (barra de menu), inspirado em apps de ditado co
 - `TextInserter.swift`: cola via Cmd+V e restaura o clipboard (precisa de Acessibilidade).
 - `Overlay.swift`: pílula flutuante com barras de áudio.
 
-## Privacidade (regra do dono)
-- **Nunca gravar em disco o áudio ou o texto dos ditados** (nem log de diagnóstico) sem autorização explícita dele. Só o último ditado, em memória (`LastDictation`). `AudioStats.swift` calcula volume em memória e apaga os arquivos de versões antigas.
+## Privacidade (regra do projeto)
+- **Nunca gravar em disco o áudio ou o texto dos ditados** (nem log de diagnóstico) sem autorização explícita de quem usa. Só o último ditado, em memória (`LastDictation`). `AudioStats.swift` calcula volume em memória e apaga os arquivos de versões antigas.
 - Para depurar áudio, pedir permissão antes, guardar só números (volume/dispositivo), por tempo limitado, e apagar ao terminar.
 
 ## Armadilhas conhecidas
